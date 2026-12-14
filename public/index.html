@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مشغّل ومحاكي الأكواد والبسودوكود الأكاديمي | CodeRunner Express</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="logo-area">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">
+        <h1>CodeRunner <span class="badge-pro">Academic Pro</span></h1>
+        <p class="subtitle">مشغّل ومحاكي C++ و Java وبسودوكود (جامعة الأغواط ASD / Cambridge)</p>
+      </div>
+    </div>
+
+    <!-- Language Selector Pills -->
+    <div class="lang-selector-group">
+      <button class="lang-pill" data-lang="cpp">
+        <span class="pill-icon">⚡</span>
+        <span class="pill-name">C++ (g++ 15)</span>
+      </button>
+      <button class="lang-pill" data-lang="java">
+        <span class="pill-icon">☕</span>
+        <span class="pill-name">Java (JDK 25)</span>
+      </button>
+      <button class="lang-pill active" data-lang="pseudo_academic">
+        <span class="pill-icon">📐</span>
+        <span class="pill-name">البسودوكود الأكاديمي (ASD)</span>
+      </button>
+      <button class="lang-pill" data-lang="pseudo_ar">
+        <span class="pill-icon">📝</span>
+        <span class="pill-name">خوارزميات عربية</span>
+      </button>
+    </div>
+
+    <!-- Actions & Status -->
+    <div class="header-actions">
+      <div class="system-status" id="systemStatus">
+        <span class="status-dot green"></span>
+        <span class="status-text">جاهز للعمل</span>
+      </div>
+      <button class="icon-btn" id="themeToggle" title="تبديل المظهر">🌓</button>
+    </div>
+  </header>
+
+  <!-- Toolbar Controls -->
+  <section class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn btn-primary" id="runBtn" title="تشغيل الكود (Ctrl + Enter)">
+        <span class="btn-icon">▶</span>
+        <span class="btn-text">تشغيل فوري</span>
+        <kbd class="shortcut">Ctrl + ↵</kbd>
+      </button>
+
+      <button class="btn btn-accent" id="simStartBtn" title="بدء المحاكاة خطوة بخطوة">
+        <span class="btn-icon">⏯️</span>
+        <span class="btn-text">محاكاة خطوة بخطوة</span>
+      </button>
+
+      <button class="btn btn-purple" id="flowchartBtn" title="رسم المخطط الانسيابي">
+        <span class="btn-icon">📊</span>
+        <span class="btn-text">رسم البسودوكود</span>
+      </button>
+
+      <button class="btn btn-amber" id="lintBtn" title="فحص الأخطاء الأكاديمية">
+        <span class="btn-icon">🔍</span>
+        <span class="btn-text">فحص السنتاكز</span>
+      </button>
+
+      <button class="btn btn-green-outline" id="autoFixBtn" title="تصحيح الأخطاء تلقائياً">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-text">تصحيح تلقائي</span>
+      </button>
+
+      <div class="template-selector-wrapper">
+        <label for="templateSelect" class="toolbar-label">💡 أمثلة المنهج:</label>
+        <select id="templateSelect" class="form-select">
+          <option value="">اختر خوارزمية...</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="btn btn-outline" id="convertBtn" title="تحويل الكود إلى C++ أو Java">🔄 تحويل الكود</button>
+      <button class="btn btn-outline" id="copyCodeBtn" title="نسخ الكود">📋 نسخ</button>
+      <button class="btn btn-outline" id="downloadBtn" title="تحميل الملف">💾 حفظ</button>
+      <button class="btn btn-outline" id="clearEditorBtn" title="إفراغ المحرر">🗑️ مسح</button>
+      <button class="btn btn-outline" id="resetDefaultBtn" title="استعادة الافتراضي">🔄 استعادة</button>
+    </div>
+  </section>
+
+  <!-- Main Layout -->
+  <main class="workspace">
+    <!-- Editor Panel (Left) -->
+    <section class="panel editor-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="file-icon" id="fileIcon">📄</span>
+          <span class="file-name" id="fileName">algorithm.pseudo</span>
+          <span class="edit-hint" id="autoWrapHint">سنتاكز الأغواط الأكاديمي</span>
+        </div>
+        <div class="editor-meta">
+          <span id="lineColCounter">سطر 1, عمود 1</span>
+        </div>
+      </div>
+
+      <div class="editor-container" id="editorContainer">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="اكتب أو الصق الكود هنا..."></textarea>
+      </div>
+    </section>
+
+    <!-- Console & Multifunction Panel (Right) -->
+    <section class="panel output-panel">
+      <div class="panel-header">
+        <div class="output-tabs">
+          <button class="tab-btn active" data-tab="terminal">
+            <span>📟 المخرجات</span>
+            <span class="status-indicator-badge" id="execBadge">جاهز</span>
+          </button>
+          <button class="tab-btn" data-tab="simulation" id="tabSimBtn">
+            <span>⏯️ المحاكاة</span>
+            <span class="badge-mini" id="simStepBadge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="flowchart" id="tabFlowBtn">
+            <span>📊 المخطط الانسيابي</span>
+          </button>
+          <button class="tab-btn" data-tab="lint" id="tabLintBtn">
+            <span>🔍 تدقيق السنتاكز</span>
+            <span class="badge-mini warning" id="lintCountBadge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="convert" id="tabConvertBtn">
+            <span>🔄 المحوّل (C++/Java)</span>
+          </button>
+          <button class="tab-btn" data-tab="input">
+            <span>⌨️ المدخلات (Stdin)</span>
+            <span class="input-count-badge" id="inputBadge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="variables" id="varTabBtn">
+            <span>📈 الذاكرة الحية</span>
+          </button>
+        </div>
+
+        <div class="output-actions">
+          <button class="small-btn" id="clearOutputBtn" title="مسح المخرجات">🧹 مسح</button>
+          <button class="small-btn" id="copyOutputBtn" title="نسخ المخرجات">📋 نسخ</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Terminal Output -->
+      <div class="tab-pane active" id="terminalPane">
+        <div class="terminal-stats" id="terminalStats" style="display: none;">
+          <span class="stat-pill" id="statTime">⏱️ 0ms</span>
+          <span class="stat-pill" id="statStatus">✓ ناجح</span>
+          <span class="stat-pill" id="statCompile" style="display: none;">🔨 تجميع: 0ms</span>
+        </div>
+        <pre class="terminal-output" id="terminalOutput"><span class="terminal-welcome">مرحباً بك في مشغّل ومحاكي البسودوكود الأكاديمي!
+يتوافق 100% مع قواعد مقياس الخوارزميات وهياكل البيانات (جامعة عمار ثليجي بالأغواط ASD).
+يمكنك تشغيل الكود مباشرة، رسم المخطط الانسيابي (Flowchart)، محاكاة التنفيذ خطوة بخطوة، والتحويل إلى C++ و Java.</span></pre>
+      </div>
+
+      <!-- Tab 2: Simulation (محاكاة خطوة بخطوة) -->
+      <div class="tab-pane" id="simulationPane" style="display: none;">
+        <div class="sim-controls-bar">
+          <button class="sim-btn" id="simPrevBtn" title="الخطوة السابقة">⏮️ خطوة سابقة</button>
+          <button class="sim-btn primary" id="simNextBtn" title="الخطوة التالية (Space)">⏭️ خطوة تالية</button>
+          <button class="sim-btn" id="simPlayBtn" title="تشغيل آلي">▶ تشغيل آلي</button>
+          <button class="sim-btn" id="simResetBtn" title="إعادة المحاكاة">🔄 إعادة</button>
+          <span class="sim-status-label" id="simStepLabel">الخطوة 0 من 0</span>
+        </div>
+        <div class="sim-info-box" id="simInfoBox">
+          <div class="sim-action-title" id="simActionTitle">اضغط "خطوة تالية" لبدء المحاكاة</div>
+          <div class="sim-line-code" id="simLineCode">-</div>
+        </div>
+        <div class="sim-split-view">
+          <div class="sim-memory-area">
+            <h4>🧠 حالة الذاكرة والمتغيرات:</h4>
+            <div id="simMemoryTable" class="sim-table-wrap">
+              <span class="empty-state">الذاكرة فارغة حالياً</span>
+            </div>
+          </div>
+          <div class="sim-output-area">
+            <h4>📟 مخرجات الشاشة الحالية:</h4>
+            <pre id="simOutputLog" class="sim-log-box">-</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Flowchart (رسم المخطط الانسيابي) -->
+      <div class="tab-pane" id="flowchartPane" style="display: none;">
+        <div class="flowchart-toolbar">
+          <span>📊 رسم المخطط الانسيابي التلقائي للبسودوكود:</span>
+          <button class="small-btn" id="downloadSvgBtn">💾 حفظ الرسم كـ SVG</button>
+          <button class="small-btn" id="refreshFlowBtn">🔄 تحديث الرسم</button>
+        </div>
+        <div class="flowchart-container" id="flowchartContainer">
+          <!-- SVG rendered here -->
+        </div>
+      </div>
+
+      <!-- Tab 4: Lint & Auto-Fix (فحص الأخطاء) -->
+      <div class="tab-pane" id="lintPane" style="display: none;">
+        <div class="lint-header-bar">
+          <span id="lintSummaryText">نتائج فحص القواعد الأكاديمية:</span>
+          <button class="btn btn-green-outline" id="lintAutoFixInnerBtn">⚡ تطبيق التصحيح التلقائي الآن</button>
+        </div>
+        <div class="lint-results-list" id="lintResultsList">
+          <p class="empty-state">اضغط "فحص السنتاكز" لتدقيق الكود وفقاً لقواعد جامعة الأغواط.</p>
+        </div>
+      </div>
+
+      <!-- Tab 5: Converter (التحويل بين اللغات) -->
+      <div class="tab-pane" id="convertPane" style="display: none;">
+        <div class="convert-toolbar">
+          <span class="convert-label">تحويل إلى:</span>
+          <button class="btn btn-outline active-conv" id="convToCppBtn">⚡ إلى C++</button>
+          <button class="btn btn-outline" id="convToJavaBtn">☕ إلى Java</button>
+          <button class="btn btn-outline" id="convCppToPseudoBtn">📐 C++ إلى بسودوكود</button>
+          <button class="btn btn-outline" id="loadConvertedBtn" style="margin-right:auto;">📥 وضع في المحرر</button>
+        </div>
+        <textarea id="convertedCodeArea" class="converted-textarea" readonly spellcheck="false"></textarea>
+      </div>
+
+      <!-- Tab 6: Input (Stdin) -->
+      <div class="tab-pane" id="inputPane" style="display: none;">
+        <div class="input-info-banner">
+          المدخلات المسبقة (Stdin) لتعليمات <code>Input(var)</code> و <code>cin</code> و <code>Scanner</code>:
+        </div>
+        <textarea id="stdinInput" class="stdin-box" placeholder="اكتب المدخلات هنا مفصولة بأسطر أو مسافات..."></textarea>
+      </div>
+
+      <!-- Tab 7: Variables Trace -->
+      <div class="tab-pane" id="variablesPane" style="display: none;">
+        <div class="variables-container" id="variablesContainer">
+          <p class="empty-state">شغّل الكود لرؤية قيم المتغيرات في الذاكرة.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>🎓 مطابق للدليل المرجعي لقواعد كتابة البسودوكود والسنتاكز الأكاديمي (جامعة عمار ثليجي - الأغواط)</span>
+    <span>⚡ تشغيل فوري، تدقيق، محاكاة، ورسم بدون أي تعقيد</span>
+  </footer>
+
+  <script src="pseudocode.js"></script>
+  <script src="academic_pseudocode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
